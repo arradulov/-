@@ -1,0 +1,43 @@
+<a class="back-link" routerLink="/flights">К списку полётов</a>
+<div class="page-heading"><div><p class="eyebrow">ЖУРНАЛ ПОЛЁТОВ</p><h1>{{ isNew ? 'Запуск полёта' : 'Полёт #' + flight()?.id }}</h1><p class="subtitle">{{ isNew ? 'Выберите свободное устройство и миссию.' : 'Состояние и фактические результаты полёта.' }}</p></div></div>
+@if (error()) { <p class="notice error" role="alert">{{ error() }}</p> }
+@if (message()) { <p class="notice success" role="status">{{ message() }}</p> }
+@if (loading()) { <p role="status">Загрузка…</p> }
+@else if (isNew) {
+  <section class="panel form-panel">
+    <p class="notice info">Устройство должно быть свободно и заряжено минимум на 20%. Недоступные устройства нельзя выбрать.</p>
+    @if (!devices().length || !missions().length) { <p class="notice info">Сначала <a routerLink="/devices/new">добавьте устройство</a> и <a routerLink="/missions/new">создайте миссию</a>.</p> }
+    <form #startForm="ngForm" (ngSubmit)="start(startForm)">
+      <div class="form-grid">
+        <div class="field full"><label for="deviceId">Устройство</label><select id="deviceId" name="deviceId" [(ngModel)]="deviceId" required><option [ngValue]="0" disabled>Выберите устройство</option>@for (device of devices(); track device.id) { <option [ngValue]="device.id" [disabled]="unavailable(device)">{{ device.name }} · {{ device.batteryLevel }}%{{ unavailable(device) ? ' · недоступно' : '' }}</option> }</select></div>
+        <div class="field full"><label for="missionId">Миссия</label><select id="missionId" name="missionId" [(ngModel)]="missionId" required><option [ngValue]="0" disabled>Выберите миссию</option>@for (mission of missions(); track mission.id) { <option [ngValue]="mission.id">{{ mission.name }} · {{ mission.distance }} м / {{ mission.timeLimit }} с</option> }</select></div>
+      </div>
+      <div class="form-actions"><button class="primary" [disabled]="startForm.invalid || !deviceId || !missionId || saving()">{{ saving() ? 'Запуск…' : 'Запустить полёт' }}</button><a class="button secondary" routerLink="/flights">Отмена</a></div>
+    </form>
+  </section>
+} @else if (flight(); as current) {
+  <section class="panel form-panel">
+    <span class="badge" [class]="current.status">{{ statusLabel(current.status) }}</span>
+    <dl class="detail-grid">
+      <div><dt>Устройство</dt><dd><a [routerLink]="['/devices',current.deviceId]">{{ deviceName(current.deviceId) }}</a></dd></div>
+      <div><dt>Миссия</dt><dd><a [routerLink]="['/missions',current.missionId]">{{ missionName(current.missionId) }}</a></dd></div>
+      <div><dt>Фактическое время</dt><dd>{{ current.flightTime }} с</dd></div>
+      <div><dt>Пройдено</dt><dd>{{ current.actualDistance }} м</dd></div>
+      <div><dt>Средняя скорость</dt><dd>{{ (current.flightTime > 0 ? current.actualDistance / current.flightTime : 0) | number:'1.0-2' }} м/с</dd></div>
+      <div><dt>Результат миссии</dt><dd>{{ current.status==='Completed' ? (successful ? 'Успешно' : 'Не выполнена') : 'Не определён' }}</dd></div>
+    </dl>
+    @if (auth.isAdmin() && current.status==='InProgress') {
+      <h2>Завершить полёт</h2>
+      <form #completeForm="ngForm" (ngSubmit)="complete(completeForm)">
+        <div class="form-grid">
+          <div class="field"><label for="flightTime">Фактическое время, с</label><input id="flightTime" name="flightTime" type="number" [(ngModel)]="flightTime" required min="0" step="any"><small>Больше нуля.</small></div>
+          <div class="field"><label for="actualDistance">Пройденное расстояние, м</label><input id="actualDistance" name="actualDistance" type="number" [(ngModel)]="actualDistance" required min="0" step="any"><small>Ноль или положительное число.</small></div>
+        </div>
+        @if (flightTime !== null && flightTime <= 0) { <p class="validation">Время должно быть больше нуля.</p> }
+        <div class="form-actions"><button class="primary" [disabled]="completeForm.invalid || flightTime===null || flightTime<=0 || saving()">{{ saving() ? 'Сохранение…' : 'Завершить полёт' }}</button><button type="button" class="danger" (click)="cancel()" [disabled]="saving()">Отменить полёт</button></div>
+      </form>
+    } @else {
+      <p class="notice info">{{ current.status==='InProgress' ? 'Завершить или отменить полёт может администратор.' : 'Полёт закрыт. Фактические результаты нельзя редактировать.' }}</p>
+    }
+  </section>
+}

@@ -1,0 +1,9 @@
+# Runtime data and generated files
+**/Logs/
+**/Backups/
+**/*.db
+**/*.db-wal
+**/*.db-shm
+**/node_modules/
+**/.angular/
+**/dist/

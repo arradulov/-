@@ -1,0 +1,25 @@
+<div class="page-heading"><div><p class="eyebrow">АНАЛИТИКА</p><h1>Отчёты</h1><p class="subtitle">Данные полётов с названиями устройств и миссий.</p></div><span class="badge ready"><app-icon name="lock"/> Доступ по авторизации</span></div>
+@if (!auth.isLoggedIn()) {
+  <p class="notice info">Сессия истекла. <a routerLink="/login" [queryParams]="{returnUrl:'/reports'}">Войдите снова</a>, чтобы просмотреть отчёты.</p>
+} @else {
+  <div class="tabs" aria-label="Тип отчёта"><button (click)="load(false)" [class.selected]="!successful" [disabled]="loading()">Все полёты</button><button (click)="load(true)" [class.selected]="successful" [disabled]="loading()">Успешные полёты</button></div>
+  @if (error()) { <p class="notice error" role="alert">{{ error() }}</p> }
+  <section class="panel">
+    <div class="toolbar">
+      <div class="search"><app-icon name="search"/><input aria-label="Поиск в отчёте" [(ngModel)]="query" placeholder="Поиск по устройству, миссии или ID…"></div>
+      <select aria-label="Сортировка отчёта" [(ngModel)]="sortBy"><option value="id">По ID</option><option value="deviceName">По устройству</option><option value="missionName">По миссии</option><option value="averageSpeed">По средней скорости</option></select>
+      <div class="view-toggle"><button (click)="view='table'" [class.selected]="view==='table'" [attr.aria-pressed]="view==='table'" aria-label="Показать таблицу"><app-icon name="table"/></button><button (click)="view='cards'" [class.selected]="view==='cards'" [attr.aria-pressed]="view==='cards'" aria-label="Показать карточки"><app-icon name="grid"/></button></div>
+      <button class="icon-button" (click)="load(successful)" [disabled]="loading()" aria-label="Обновить отчёт"><app-icon name="refresh"/></button>
+    </div>
+    <div class="result-count"><span>Записей: {{ shown.length }}</span><span>{{ successful ? 'Достигнута дистанция, соблюдён лимит времени' : 'Все статусы полётов' }}</span></div>
+    @if (loading()) { <div class="empty" role="status">Формирование отчёта…</div> }
+    @else if (!shown.length) { <div class="empty"><app-icon name="reports"/><strong>Нет данных для отчёта</strong><p>Проверьте поиск или завершите первый полёт.</p></div> }
+    @else if (view==='table') {
+      <div class="table-scroll"><table><thead><tr><th><button (click)="sort('id')">ID ↕</button></th><th><button (click)="sort('deviceName')">Устройство ↕</button></th><th><button (click)="sort('missionName')">Миссия ↕</button></th><th>Время</th><th>Расстояние</th><th><button (click)="sort('averageSpeed')">Ср. скорость ↕</button></th><th>Результат</th></tr></thead><tbody>
+      @for (row of shown; track row.id) { <tr><td><a [routerLink]="['/flights',row.id]">#{{ row.id }}</a></td><td>{{ row.deviceName }}</td><td>{{ row.missionName }}</td><td>{{ row.flightTime }} с</td><td>{{ row.actualDistance }} м</td><td>{{ row.averageSpeed | number:'1.0-2' }} м/с</td><td><span class="badge" [class.ready]="row.isSuccessful">{{ row.isSuccessful ? 'Успешно' : row.status==='Completed' ? 'Не выполнена' : statusLabel(row.status) }}</span></td></tr> }
+      </tbody></table></div>
+    } @else {
+      <div class="cards">@for (row of shown; track row.id) { <article class="data-card"><div class="card-top"><a [routerLink]="['/flights',row.id]">Полёт #{{ row.id }}</a><span class="badge" [class.ready]="row.isSuccessful">{{ row.isSuccessful ? 'Успешно' : row.status==='Completed' ? 'Не выполнена' : statusLabel(row.status) }}</span></div><h2>{{ row.deviceName }}</h2><p>{{ row.missionName }}</p><dl><div><dt>Время</dt><dd>{{ row.flightTime }} с</dd></div><div><dt>Расстояние</dt><dd>{{ row.actualDistance }} м</dd></div><div><dt>Средняя скорость</dt><dd>{{ row.averageSpeed | number:'1.0-2' }} м/с</dd></div></dl></article> }</div>
+    }
+  </section>
+}

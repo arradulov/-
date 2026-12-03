@@ -1,3 +1,11 @@
+# Лабораторные работы
+
+Актуальный проект: [LR2_Devise_RL — Web API .NET 10 и Angular-клиент](LR2_Devise_RL/README.md).
+
+Новая версия: [v1.1.0](https://github.com/arradulov/-/releases/tag/lr2-v1.1.0).
+В ней добавлены Angular, файловое логирование и актуальная коллекция Postman.
+Старый проект ниже сохранён отдельно.
+
 # DroneRL_backend — Web API для экспериментов по обучению дрона
 
 Лабораторная работа по Web API (.NET 8, ASP.NET Core). Связана с дипломом: обучение с подкреплением (RL)

@@ -5,10 +5,12 @@ namespace LR2_Devise_RL.Services
     public class Manager
     {
         private readonly AppDbContext _context;
+        private readonly ILogger<Manager> _logger;
 
-        public Manager(AppDbContext context)
+        public Manager(AppDbContext context, ILogger<Manager> logger)
         {
             _context = context;
+            _logger = logger;
         }
         public FlightResult StartFlight(int deviceId, int missionId)
         {
@@ -16,6 +18,9 @@ namespace LR2_Devise_RL.Services
 
             if (device == null)
             {
+                _logger.LogWarning(
+                    "Запуск полёта отклонён: устройство {DeviceId} не найдено",
+                    deviceId);
                 throw new KeyNotFoundException("Устройство не найдено.");
             }
 
@@ -23,17 +28,27 @@ namespace LR2_Devise_RL.Services
 
             if (mission == null)
             {
+                _logger.LogWarning(
+                    "Запуск полёта отклонён: миссия {MissionId} не найдена",
+                    missionId);
                 throw new KeyNotFoundException("Миссия не найдена.");
             }
 
             if (!device.CanStartMission())
             {
+                _logger.LogWarning(
+                    "Запуск полёта отклонён: заряд устройства {DeviceId} равен {BatteryLevel}%",
+                    deviceId,
+                    device.BatteryLevel);
                 throw new ArgumentException(
                     "Для запуска требуется заряд не менее 20%.");
             }
 
             if (mission.Distance <= 0 || mission.TimeLimit <= 0)
             {
+                _logger.LogWarning(
+                    "Запуск полёта отклонён: неверные параметры миссии {MissionId}",
+                    missionId);
                 throw new ArgumentException(
                     "Расстояние и лимит времени миссии должны быть больше нуля.");
             }
@@ -44,6 +59,9 @@ namespace LR2_Devise_RL.Services
 
             if (isBusy)
             {
+                _logger.LogWarning(
+                    "Запуск полёта отклонён: устройство {DeviceId} уже занято",
+                    deviceId);
                 throw new InvalidOperationException(
                     "Устройство уже выполняет полёт.");
             }
@@ -59,6 +77,12 @@ namespace LR2_Devise_RL.Services
 
             _context.FlightResults.Add(flight);
             _context.SaveChanges();
+
+            _logger.LogInformation(
+                "Полёт {FlightId} запущен. Устройство: {DeviceId}, миссия: {MissionId}",
+                flight.Id,
+                deviceId,
+                missionId);
 
             return flight;
         }
@@ -84,6 +108,13 @@ namespace LR2_Devise_RL.Services
             flight.Status = FlightStatus.Completed;
 
             _context.SaveChanges();
+
+            _logger.LogInformation(
+                "Полёт {FlightId} завершён. Время: {FlightTime}, расстояние: {ActualDistance}",
+                flight.Id,
+                flightTime,
+                actualDistance);
+
             return flight;
         }
 
@@ -93,6 +124,9 @@ namespace LR2_Devise_RL.Services
             flight.Status = FlightStatus.Cancelled;
 
             _context.SaveChanges();
+
+            _logger.LogInformation("Полёт {FlightId} отменён", flight.Id);
+
             return flight;
         }
 
@@ -102,11 +136,16 @@ namespace LR2_Devise_RL.Services
 
             if (flight == null)
             {
+                _logger.LogWarning("Полёт {FlightId} не найден", flightId);
                 throw new KeyNotFoundException("Полёт не найден.");
             }
 
             if (flight.Status != FlightStatus.InProgress)
             {
+                _logger.LogWarning(
+                    "Операция над полётом {FlightId} отклонена: статус {Status}",
+                    flightId,
+                    flight.Status);
                 throw new InvalidOperationException(
                     "Завершить или отменить можно только выполняющийся полёт.");
             }

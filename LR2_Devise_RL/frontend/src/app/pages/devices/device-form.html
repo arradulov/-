@@ -1,0 +1,36 @@
+<a class="back-link" routerLink="/devices">К списку устройств</a>
+<div class="page-heading"><div><p class="eyebrow">ПАРК УСТРОЙСТВ</p><h1>{{ isNew ? 'Добавление устройства' : editable ? 'Редактирование устройства' : device.name || 'Устройство' }}</h1><p class="subtitle">Параметры устройства и текущий уровень заряда.</p></div></div>
+@if (error()) { <p class="notice error" role="alert">{{ error() }}</p> }
+@if (loading()) { <p role="status">Загрузка…</p> }
+@else if (isNew || device.id > 0) {
+  <section class="panel form-panel">
+    <form #form="ngForm" (ngSubmit)="save(form)">
+      <fieldset [disabled]="!editable || saving()">
+        <div class="form-grid">
+          <div class="field full"><label for="name">Название</label>
+            <input id="name" name="name" type="text" [(ngModel)]="device.name" #nameField="ngModel" required pattern=".*[^ ].*" maxlength="150">
+            @if (nameField.invalid && (nameField.touched || form.submitted)) { <small class="validation">Введите название.</small> }
+          </div>
+          <div class="field "><label for="batteryLevel">Заряд, %</label>
+            <input id="batteryLevel" name="batteryLevel" type="number" [(ngModel)]="device.batteryLevel" #batteryLevelField="ngModel" required min="0" max="100" step="1" pattern="[0-9]+">
+            @if (batteryLevelField.invalid && (batteryLevelField.touched || form.submitted)) { <small class="validation">Укажите целое число от 0 до 100.</small> }
+          </div>
+          <div class="field "><label for="minSpeed">Минимальная скорость, м/с</label>
+            <input id="minSpeed" name="minSpeed" type="number" [(ngModel)]="device.minSpeed" #minSpeedField="ngModel" required min="0" step="any">
+            @if (minSpeedField.invalid && (minSpeedField.touched || form.submitted)) { <small class="validation">Укажите скорость от 0.</small> }
+          </div>
+          <div class="field "><label for="maxSpeed">Максимальная скорость, м/с</label>
+            <input id="maxSpeed" name="maxSpeed" type="number" [(ngModel)]="device.maxSpeed" #maxSpeedField="ngModel" required min="0" step="any">
+            @if (maxSpeedField.invalid && (maxSpeedField.touched || form.submitted)) { <small class="validation">Укажите скорость от 0.</small> }
+          </div>
+        </div>
+        @if (device.minSpeed > device.maxSpeed) { <p class="validation" role="alert">Минимальная скорость не может быть больше максимальной.</p> }
+      </fieldset>
+      <div class="form-actions">
+        @if (editable) { <button class="primary" [disabled]="form.invalid || saving() || device.minSpeed > device.maxSpeed">{{ saving() ? 'Сохранение…' : 'Сохранить' }}</button> }
+        <a class="button secondary" routerLink="/devices">{{ editable ? 'Отмена' : 'К списку' }}</a>
+        @if (!editable && auth.isAdmin()) { <a class="button primary" [routerLink]="['/devices',device.id,'edit']">Изменить</a> }
+      </div>
+    </form>
+  </section>
+}

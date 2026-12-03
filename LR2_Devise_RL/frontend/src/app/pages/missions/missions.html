@@ -1,0 +1,29 @@
+<div class="page-heading"><div><p class="eyebrow">ПЛАНИРОВАНИЕ</p><h1>Миссии</h1><p class="subtitle">Задайте дистанцию и время для следующего полёта.</p></div>@if (auth.isAdmin()) { <a class="button primary" routerLink="/missions/new"><app-icon name="plus"/> Добавить миссию</a> }</div>
+@if (error()) { <p class="notice error" role="alert">{{ error() }}</p> }
+<section class="panel">
+  <div class="toolbar">
+    <div class="search"><app-icon name="search"/><input aria-label="Поиск миссий" [(ngModel)]="query" placeholder="Поиск по названию или ID…"></div>
+    <select aria-label="Сортировка миссий" [(ngModel)]="sortBy"><option value="id">По ID</option><option value="name">По названию</option><option value="distance">По расстоянию</option><option value="timeLimit">По лимиту времени</option></select>
+    <div class="view-toggle"><button (click)="view='table'" [class.selected]="view==='table'" [attr.aria-pressed]="view==='table'" aria-label="Показать таблицу"><app-icon name="table"/></button><button (click)="view='cards'" [class.selected]="view==='cards'" [attr.aria-pressed]="view==='cards'" aria-label="Показать карточки"><app-icon name="grid"/></button></div>
+    <button class="icon-button" (click)="load()" [disabled]="loading()" aria-label="Обновить список"><app-icon name="refresh"/></button>
+  </div>
+  <div class="result-count"><span>Найдено: {{ shown.length }} из {{ missions().length }}</span><span>Расстояние — в метрах, время — в секундах</span></div>
+  @if (loading()) { <div class="empty" role="status">Загрузка миссий…</div> }
+  @else if (!shown.length) { <div class="empty"><app-icon name="missions"/><strong>{{ missions().length ? 'Ничего не найдено' : 'Первая миссия впереди' }}</strong><p>{{ missions().length ? 'Попробуйте другой поисковый запрос.' : 'Создайте задание: расстояние и лимит времени.' }}</p></div> }
+  @else if (view==='table') {
+    <div class="table-scroll"><table><thead><tr><th><button (click)="sort('name')">Название ↕</button></th><th><button (click)="sort('distance')">Расстояние ↕</button></th><th><button (click)="sort('timeLimit')">Лимит времени ↕</button></th><th>Действия</th></tr></thead><tbody>
+    @for (mission of shown; track mission.id) {
+      <tr><td><a class="name-cell" [routerLink]="['/missions',mission.id]"><span class="device-icon"><app-icon name="missions"/></span><span><strong>{{ mission.name }}</strong><small>Миссия #{{ mission.id }}</small></span></a></td><td>{{ mission.distance }} м</td><td>{{ mission.timeLimit }} с</td>
+      <td><div class="actions"><a class="link-button" [routerLink]="['/missions',mission.id]">Подробнее</a>@if (auth.isAdmin()) { <a class="link-button" [routerLink]="['/missions',mission.id,'edit']">Изменить</a><button class="link-button remove" (click)="delete(mission)" [disabled]="deleting()">Удалить</button> }</div></td></tr>
+    }
+    </tbody></table></div>
+  } @else {
+    <div class="cards">@for (mission of shown; track mission.id) { <article class="data-card">
+      <div class="card-top"><span class="device-icon"><app-icon name="missions"/></span><span class="badge">#{{ mission.id }}</span></div>
+      <h2><a [routerLink]="['/missions',mission.id]">{{ mission.name }}</a></h2>
+      <dl><div><dt>Расстояние</dt><dd>{{ mission.distance }} м</dd></div><div><dt>Лимит времени</dt><dd>{{ mission.timeLimit }} с</dd></div></dl>
+      <div class="actions"><a class="link-button" [routerLink]="['/missions',mission.id]">Подробнее</a>@if (auth.isAdmin()) { <a class="link-button" [routerLink]="['/missions',mission.id,'edit']">Изменить</a><button class="link-button remove" (click)="delete(mission)" [disabled]="deleting()">Удалить</button> }</div>
+    </article> }</div>
+  }
+</section>
+<p class="subtitle">Миссию, которая использовалась в полёте, нельзя изменить или удалить.</p>

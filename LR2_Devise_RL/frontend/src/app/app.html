@@ -1,0 +1,40 @@
+<div class="shell">
+  <aside class="sidebar">
+    <a class="brand" routerLink="/devices" aria-label="Drone Lab — главная">
+      <img src="logo.svg" alt="" width="42" height="42">
+      <span>DRONE<span class="brand-light">LAB</span><small>Управление полётами</small></span>
+    </a>
+    <div class="nav-caption">РАБОЧЕЕ ПРОСТРАНСТВО</div>
+    <nav aria-label="Основное меню">
+      <a routerLink="/devices" routerLinkActive="active"><app-icon name="devices"/> Устройства</a>
+      <a routerLink="/missions" routerLinkActive="active"><app-icon name="missions"/> Миссии</a>
+      <a routerLink="/flights" routerLinkActive="active"><app-icon name="flights"/> Полёты</a>
+      <a routerLink="/reports" routerLinkActive="active"><app-icon name="reports"/> Отчёты
+        @if (!auth.isLoggedIn()) { <app-icon name="lock"/> }
+      </a>
+    </nav>
+    <div class="sidebar-note">
+      <app-icon name="flights"/>
+      <strong>От идеи до полёта</strong>
+      <p>Устройства, задания и результаты в одном месте.</p>
+    </div>
+    <div class="sidebar-bottom"><span class="status-dot"></span> Учебный проект · Web API</div>
+  </aside>
+
+  <div class="workspace">
+    <header class="topbar">
+      <span class="breadcrumb">Лабораторная работа <span>/</span> Клиентская часть</span>
+      @if (auth.isLoggedIn()) {
+        <div class="account">
+          <span class="avatar">{{ auth.session()?.username?.slice(0, 1)?.toUpperCase() }}</span>
+          <div><strong>{{ auth.session()?.username }}</strong><small>{{ auth.isAdmin() ? 'Администратор' : 'Пользователь' }}</small></div>
+          <button class="icon-button" (click)="logout()" title="Выйти" aria-label="Выйти"><app-icon name="logout"/></button>
+        </div>
+      } @else {
+        <a class="button secondary" routerLink="/login"><app-icon name="lock"/> Войти в аккаунт</a>
+      }
+    </header>
+    <main id="main-content"><router-outlet/></main>
+    <footer><span>© 2026 Drone Lab</span><span>Angular · ASP.NET Core <span class="footer-divider">/</span> Лабораторная работа</span></footer>
+  </div>
+</div>

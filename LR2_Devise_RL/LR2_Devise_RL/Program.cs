@@ -6,9 +6,13 @@ using LR2_Devise_RL.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.OpenApi;
 using LR2_Devise_RL.Services;
+using LR2_Devise_RL.Logging;
 using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Logging.AddFile(
+    Path.Combine(builder.Environment.ContentRootPath, "Logs", "app.log"));
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));

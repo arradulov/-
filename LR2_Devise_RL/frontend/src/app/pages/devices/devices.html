@@ -1,0 +1,46 @@
+<div class="page-heading">
+  <div><p class="eyebrow">ПАРК УСТРОЙСТВ</p><h1>Устройства</h1><p class="subtitle">Следите за зарядом и готовностью устройств к полёту.</p></div>
+  @if (auth.isAdmin()) { <a class="button primary" routerLink="/devices/new"><app-icon name="plus"/> Добавить устройство</a> }
+</div>
+<div class="stats">
+  <div class="stat"><div class="stat-icon"><app-icon name="devices"/></div><div><strong>{{ devices().length }}</strong><span>Всего устройств</span></div></div>
+  <div class="stat"><div class="stat-icon"><app-icon name="grid"/></div><div><strong>{{ readyCount }}</strong><span>Готовы к полёту</span></div></div>
+  <div class="stat"><div class="stat-icon"><app-icon name="flights"/></div><div><strong>{{ busyCount }}</strong><span>Сейчас в полёте</span></div></div>
+</div>
+@if (error()) { <p class="notice error" role="alert">{{ error() }}</p> }
+<section class="panel" aria-label="Список устройств">
+  <div class="toolbar">
+    <div class="search"><app-icon name="search"/><input aria-label="Поиск устройств" [(ngModel)]="query" placeholder="Поиск по названию или ID…"></div>
+    <select aria-label="Состояние устройства" [(ngModel)]="filter"><option value="all">Все состояния</option><option value="ready">Готовы к полёту</option><option value="busy">В полёте</option><option value="low">Нужна зарядка</option></select>
+    <select aria-label="Сортировка устройств" [(ngModel)]="sortBy"><option value="id">По ID</option><option value="name">По названию</option><option value="batteryLevel">По заряду</option><option value="maxSpeed">По скорости</option></select>
+    <div class="view-toggle"><button (click)="view='table'" [class.selected]="view==='table'" [attr.aria-pressed]="view==='table'" aria-label="Показать таблицу" title="Таблица"><app-icon name="table"/></button><button (click)="view='cards'" [class.selected]="view==='cards'" [attr.aria-pressed]="view==='cards'" aria-label="Показать карточки" title="Карточки"><app-icon name="grid"/></button></div>
+    <button class="icon-button" (click)="load()" [disabled]="loading()" aria-label="Обновить список" title="Обновить"><app-icon name="refresh"/></button>
+  </div>
+  <div class="result-count"><span>Найдено: {{ shown.length }} из {{ devices().length }}</span><span>Для запуска нужен заряд от 20%</span></div>
+  @if (loading()) { <div class="empty" role="status">Загрузка устройств…</div> }
+  @else if (shown.length === 0) { <div class="empty"><app-icon name="devices"/><strong>{{ devices().length ? 'Ничего не найдено' : 'Устройств пока нет' }}</strong><p>{{ devices().length ? 'Измените поисковый запрос или фильтр.' : 'Добавьте первое устройство, чтобы начать работу.' }}</p></div> }
+  @else if (view === 'table') {
+    <div class="table-scroll"><table><thead><tr>
+      <th [attr.aria-sort]="sortBy==='name' ? (direction===1 ? 'ascending' : 'descending') : 'none'"><button (click)="sort('name')">Устройство ↕</button></th>
+      <th>Состояние</th><th><button (click)="sort('batteryLevel')">Заряд ↕</button></th><th><button (click)="sort('maxSpeed')">Скорость, м/с ↕</button></th><th>Действия</th>
+    </tr></thead><tbody>
+      @for (device of shown; track device.id) {
+        <tr><td><a class="name-cell" [routerLink]="['/devices',device.id]"><span class="device-icon"><app-icon name="devices"/></span><span><strong>{{ device.name }}</strong><small>Устройство #{{ device.id }}</small></span></a></td>
+          <td><span class="badge" [class]="state(device)">{{ stateLabel(device) }}</span></td>
+          <td><span class="battery"><span class="battery-track" [class.low]="device.batteryLevel<20"><i [style.width.%]="device.batteryLevel"></i></span>{{ device.batteryLevel }}%</span></td>
+          <td>{{ device.minSpeed }} — {{ device.maxSpeed }}</td>
+          <td><div class="actions"><a class="link-button" [routerLink]="['/devices',device.id]">Подробнее</a>@if (auth.isAdmin()) { <a class="link-button" [routerLink]="['/devices',device.id,'edit']">Изменить</a><button class="link-button remove" (click)="delete(device)" [disabled]="deleting()">Удалить</button> }</div></td>
+        </tr>
+      }
+    </tbody></table></div>
+  } @else {
+    <div class="cards">@for (device of shown; track device.id) {
+      <article class="data-card"><div class="card-top"><span class="device-icon"><app-icon name="devices"/></span><span class="badge" [class]="state(device)">{{ stateLabel(device) }}</span></div>
+        <h2><a [routerLink]="['/devices',device.id]">{{ device.name }}</a></h2><p>Устройство #{{ device.id }}</p>
+        <dl><div><dt>Заряд</dt><dd>{{ device.batteryLevel }}%</dd></div><div><dt>Скорость</dt><dd>{{ device.minSpeed }}–{{ device.maxSpeed }} м/с</dd></div></dl>
+        <div class="actions"><a class="link-button" [routerLink]="['/devices',device.id]">Подробнее</a>@if (auth.isAdmin()) { <a class="link-button" [routerLink]="['/devices',device.id,'edit']">Изменить</a><button class="link-button remove" (click)="delete(device)" [disabled]="deleting()">Удалить</button> }</div>
+      </article>
+    }</div>
+  }
+</section>
+@if (!auth.isAdmin()) { <p class="subtitle">Просмотр доступен всем. Добавлять и изменять устройства может администратор.</p> }

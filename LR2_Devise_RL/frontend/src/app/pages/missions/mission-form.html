@@ -1,0 +1,32 @@
+<a class="back-link" routerLink="/missions">К списку миссий</a>
+<div class="page-heading"><div><p class="eyebrow">ПЛАНИРОВАНИЕ</p><h1>{{ isNew ? 'Добавление миссии' : editable ? 'Редактирование миссии' : mission.name || 'Миссия' }}</h1><p class="subtitle">Дистанция и время, за которое нужно её преодолеть.</p></div></div>
+@if (error()) { <p class="notice error" role="alert">{{ error() }}</p> }
+@if (loading()) { <p role="status">Загрузка…</p> }
+@else if (isNew || mission.id > 0) {
+  <section class="panel form-panel">
+    <form #form="ngForm" (ngSubmit)="save(form)">
+      <fieldset [disabled]="!editable || saving()">
+        <div class="form-grid">
+          <div class="field full"><label for="name">Название</label>
+            <input id="name" name="name" type="text" [(ngModel)]="mission.name" #nameField="ngModel" required pattern=".*[^ ].*" maxlength="150">
+            @if (nameField.invalid && (nameField.touched || form.submitted)) { <small class="validation">Введите название.</small> }
+          </div>
+          <div class="field "><label for="distance">Расстояние, м</label>
+            <input id="distance" name="distance" type="number" [(ngModel)]="mission.distance" #distanceField="ngModel" required min="0.01" step="any">
+            @if (distanceField.invalid && (distanceField.touched || form.submitted)) { <small class="validation">Укажите расстояние больше нуля.</small> }
+          </div>
+          <div class="field "><label for="timeLimit">Лимит времени, с</label>
+            <input id="timeLimit" name="timeLimit" type="number" [(ngModel)]="mission.timeLimit" #timeLimitField="ngModel" required min="0.01" step="any">
+            @if (timeLimitField.invalid && (timeLimitField.touched || form.submitted)) { <small class="validation">Укажите время больше нуля.</small> }
+          </div>
+        </div>
+
+      </fieldset>
+      <div class="form-actions">
+        @if (editable) { <button class="primary" [disabled]="form.invalid || saving() ">{{ saving() ? 'Сохранение…' : 'Сохранить' }}</button> }
+        <a class="button secondary" routerLink="/missions">{{ editable ? 'Отмена' : 'К списку' }}</a>
+        @if (!editable && auth.isAdmin()) { <a class="button primary" [routerLink]="['/missions',mission.id,'edit']">Изменить</a> }
+      </div>
+    </form>
+  </section>
+}

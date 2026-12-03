@@ -1,0 +1,25 @@
+<section class="login-layout">
+  <div class="login-intro">
+    <img src="logo.svg" alt="Логотип Drone Lab">
+    <p class="eyebrow">DRONE LAB</p>
+    <h1>Всё готово<br>к новому полёту.</h1>
+    <p>Войдите, чтобы просматривать отчёты.<br>Администратор также может управлять устройствами, миссиями и полётами.</p>
+  </div>
+  <div class="login-form">
+    <h2>Вход в аккаунт</h2>
+    <p class="subtitle">Используйте учётную запись Web API.</p>
+    @if (error()) { <p class="notice error" role="alert">{{ error() }}</p> }
+    <form #form="ngForm" (ngSubmit)="submit(form)">
+      <div class="field"><label for="login">Логин</label>
+        <input id="login" name="login" [(ngModel)]="login" #loginField="ngModel" required pattern=".*[^ ].*" autocomplete="username" placeholder="Введите логин">
+        @if (loginField.invalid && (loginField.touched || form.submitted)) { <small class="validation">Введите логин.</small> }
+      </div>
+      <div class="field"><label for="password">Пароль</label>
+        <input id="password" name="password" type="password" [(ngModel)]="password" #passwordField="ngModel" required autocomplete="current-password" placeholder="Введите пароль">
+        @if (passwordField.invalid && (passwordField.touched || form.submitted)) { <small class="validation">Введите пароль.</small> }
+      </div>
+      <button class="primary" [disabled]="form.invalid || saving()">{{ saving() ? 'Выполняется вход…' : 'Войти' }}</button>
+    </form>
+    <div class="login-help"><strong>Учебные аккаунты</strong><br>Администратор: admin / Admin123!<br>Пользователь: user / User123!<br>Пароли действуют, если не были изменены в базе.</div>
+  </div>
+</section>
